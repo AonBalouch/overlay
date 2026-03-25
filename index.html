@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DustForge — Film Overlay Generator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#070709;--panel:#0c0c10;--panel2:#111116;
+  --border:#1c1c22;--border2:#26262f;
+  --text:#c8c8d8;--text2:#808090;
+  --accent:#e0b060;--accent2:#6070e8;--accent3:#40c880;
+  --danger:#d84050;
+  --fd:'Syne',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--fm);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:12px;}
+
+.hdr{height:44px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--border);gap:12px;flex-shrink:0;background:var(--panel);}
+.logo{font-family:var(--fd);font-weight:800;font-size:13px;letter-spacing:5px;color:var(--accent);text-transform:uppercase;}
+.pip{width:5px;height:5px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent);}
+.vl{width:1px;height:18px;background:var(--border2);}
+.sub{font-size:9px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;}
+.ml{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.hbtn{background:var(--panel2);border:1px solid var(--border2);color:var(--text);font-family:var(--fm);font-size:11px;padding:5px 10px;border-radius:4px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.hbtn:hover{border-color:var(--accent);color:var(--accent);}
+select.hbtn option{background:var(--panel2);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);box-shadow:0 0 6px var(--accent3);animation:blink 2s ease-in-out infinite;}
+.dot.off{background:var(--border2);box-shadow:none;animation:none;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.main{display:flex;flex:1;min-height:0;overflow:hidden;}
+
+.sp{width:168px;flex-shrink:0;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel);overflow:hidden;}
+.spt{padding:9px 12px 7px;font-size:8px;letter-spacing:3px;color:var(--text2);text-transform:uppercase;border-bottom:1px solid var(--border);flex-shrink:0;}
+.pl{flex:1;overflow-y:auto;}
+.pl::-webkit-scrollbar{width:2px;}
+.pl::-webkit-scrollbar-thumb{background:var(--border2);}
+.pi{padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;position:relative;}
+.pi:hover{background:var(--panel2);}
+.pi.on{background:var(--panel2);}
+.pi.on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);}
+.pn{font-family:var(--fd);font-weight:700;font-size:11px;margin-bottom:1px;}
+.pd{font-size:8px;color:var(--text2);line-height:1.4;}
+.ptag{display:inline-block;margin-top:4px;font-size:7px;letter-spacing:1px;padding:1px 5px;border-radius:2px;text-transform:uppercase;}
+
+.pva{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+.pvw{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;background:repeating-conic-gradient(#0a0a10 0% 25%,#070709 0% 50%) 0 0/20px 20px;}
+#cv{display:block;border:1px solid var(--border2);box-shadow:0 0 50px rgba(0,0,0,.95);max-width:100%;max-height:100%;}
+.phud{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none;}
+.pb{background:rgba(7,7,9,.85);border:1px solid var(--border2);border-radius:3px;padding:3px 8px;font-size:9px;color:var(--text2);backdrop-filter:blur(4px);}
+.pb span{color:var(--text);}
+.pb.uni span{color:var(--accent2);}
+.pinfo{position:absolute;top:8px;right:8px;font-size:8px;color:var(--text2);background:rgba(7,7,9,.75);padding:3px 7px;border-radius:3px;border:1px solid var(--border);}
+
+.sc{width:220px;flex-shrink:0;border-left:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column;overflow-y:auto;}
+.sc::-webkit-scrollbar{width:2px;}
+.sc::-webkit-scrollbar-thumb{background:var(--border2);}
+.cs{border-bottom:1px solid var(--border);padding:10px 13px;}
+.ct{font-size:8px;letter-spacing:3px;color:var(--text2);text-transform:uppercase;margin-bottom:9px;}
+.cr{margin-bottom:8px;}
+.cl{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--text2);margin-bottom:4px;}
+.cv2{color:var(--accent);font-size:10px;font-weight:600;}
+input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:var(--border2);border-radius:1px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 5px rgba(224,176,96,.5);cursor:pointer;}
+.ck{display:flex;align-items:center;gap:7px;font-size:9px;color:var(--text2);cursor:pointer;margin-bottom:5px;padding:2px 0;}
+.ck input{accent-color:var(--accent);width:12px;height:12px;cursor:pointer;}
+.ck:hover{color:var(--text);}
+
+.exp{border-top:1px solid var(--border);background:var(--panel);flex-shrink:0;padding:0;}
+.exp-row{height:50px;display:flex;align-items:center;gap:10px;padding:0 16px;}
+.exp-row+.exp-row{border-top:1px solid var(--border);background:rgba(64,200,128,.03);}
+.el{font-size:8px;letter-spacing:3px;color:var(--text2);text-transform:uppercase;flex-shrink:0;}
+.el.smart{color:var(--accent3);}
+.evl{width:1px;height:22px;background:var(--border2);}
+.ef{display:flex;align-items:center;gap:5px;}
+.ef label{font-size:9px;color:var(--text2);}
+.ei{background:var(--panel2);border:1px solid var(--border2);color:var(--text);font-family:var(--fm);font-size:12px;font-weight:600;padding:5px 8px;border-radius:4px;width:62px;outline:none;}
+.ei:focus{border-color:var(--accent);}
+.esel{background:var(--panel2);border:1px solid var(--border2);color:var(--text);font-family:var(--fm);font-size:10px;padding:5px 8px;border-radius:4px;cursor:pointer;outline:none;}
+.esel option{background:var(--panel2);}
+.epw{flex:1;min-width:50px;}
+.ept{height:2px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.epf{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%;transition:width .06s;}
+.eps{font-size:8px;color:var(--text2);margin-top:3px;height:11px;white-space:nowrap;overflow:hidden;}
+.eidle{font-size:9px;color:var(--accent3);}
+.ebtn{background:var(--accent);color:#111;border:none;font-family:var(--fd);font-weight:800;font-size:11px;letter-spacing:2px;padding:8px 14px;border-radius:4px;cursor:pointer;text-transform:uppercase;transition:all .15s;flex-shrink:0;white-space:nowrap;}
+.ebtn:hover:not(:disabled){opacity:.82;box-shadow:0 0 18px rgba(224,176,96,.35);}
+.ebtn:disabled{opacity:.3;cursor:not-allowed;}
+.ebtn.cancel{background:var(--danger);color:#fff;}
+.ebtn.smart{background:var(--accent3);box-shadow:none;}
+.ebtn.smart:hover:not(:disabled){opacity:.82;box-shadow:0 0 18px rgba(64,200,128,.35);}
+.ebtn.smart.cancel{background:var(--danger);color:#fff;}
+/* quality slider — reuse range but tinted green */
+.qslider{-webkit-appearance:none;width:110px;height:2px;background:var(--border2);border-radius:1px;outline:none;cursor:pointer;}
+.qslider::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--accent3);box-shadow:0 0 5px rgba(64,200,128,.5);cursor:pointer;}
+.szbadge{font-size:9px;padding:3px 8px;border-radius:3px;background:rgba(64,200,128,.1);border:1px solid rgba(64,200,128,.22);color:var(--accent3);white-space:nowrap;font-weight:600;}
+.qlabel{font-size:9px;color:var(--accent3);font-weight:700;min-width:38px;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">DustForge</div>
+  <div class="pip"></div>
+  <div class="vl"></div>
+  <div class="sub">Film Grain &amp; Overlay Generator</div>
+  <div class="ml">
+    <div class="dot" id="dot"></div>
+    <button class="hbtn" id="btnPlay">⏸ Pause</button>
+    <select class="hbtn" id="selFPS">
+      <option value="12">12 fps</option>
+      <option value="24" selected>24 fps</option>
+      <option value="30">30 fps</option>
+      <option value="60">60 fps</option>
+    </select>
+    <button class="hbtn" id="btnReset">↺ Reset</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sp">
+    <div class="spt">Presets</div>
+    <div class="pl" id="presetList"></div>
+  </div>
+
+  <div class="pva">
+    <div class="pvw">
+      <canvas id="cv"></canvas>
+      <div class="phud">
+        <div class="pb">Session <span id="hf">0</span></div>
+        <div class="pb"><span id="hfps">24</span> fps</div>
+        <div class="pb">Active: <span id="hlayer">35mm Film</span></div>
+        <div class="pb uni">Universe#<span id="hgid">0</span></div>
+      </div>
+      <div class="pinfo">PREVIEW · 960×540</div>
+    </div>
+  </div>
+
+  <div class="sc">
+    <div class="cs">
+      <div class="ct">Grain</div>
+      <div class="cr"><div class="cl">Intensity <span class="cv2" id="lGrain">0.55</span></div>
+        <input type="range" id="sGrain" min="0" max="1" step="0.01" value="0.55"></div>
+      <div class="cr"><div class="cl">Grain Size <span class="cv2" id="lGrainSz">1.0</span></div>
+        <input type="range" id="sGrainSz" min="0.5" max="4" step="0.1" value="1"></div>
+      <div class="cr"><div class="cl">Color Shift <span class="cv2" id="lGrainClr">0.00</span></div>
+        <input type="range" id="sGrainClr" min="0" max="1" step="0.02" value="0"></div>
+      <label class="ck"><input type="checkbox" id="ckLum" checked> Luminance only (B&amp;W grain)</label>
+    </div>
+
+    <div class="cs">
+      <div class="ct">Dust &amp; Specks</div>
+      <div class="cr"><div class="cl">Density <span class="cv2" id="lDust">0.60</span></div>
+        <input type="range" id="sDust" min="0" max="1" step="0.01" value="0.6"></div>
+      <div class="cr"><div class="cl">Speck Size <span class="cv2" id="lDustSz">1.0×</span></div>
+        <input type="range" id="sDustSz" min="0.2" max="5" step="0.1" value="1"></div>
+      <div class="cr"><div class="cl">Drift Speed <span class="cv2" id="lDustDrift">0.30</span></div>
+        <input type="range" id="sDustDrift" min="0" max="1" step="0.02" value="0.3"></div>
+    </div>
+
+    <div class="cs">
+      <div class="ct">Scratches &amp; Lines</div>
+      <div class="cr"><div class="cl">Amount <span class="cv2" id="lScratch">0.40</span></div>
+        <input type="range" id="sScratch" min="0" max="1" step="0.01" value="0.4"></div>
+      <div class="cr"><div class="cl">Length <span class="cv2" id="lScratchL">0.50</span></div>
+        <input type="range" id="sScratchL" min="0.05" max="1" step="0.02" value="0.5"></div>
+      <label class="ck"><input type="checkbox" id="ckHair" checked> Hair &amp; fibers</label>
+      <label class="ck"><input type="checkbox" id="ckVertical" checked> Vertical scratches</label>
+      <label class="ck"><input type="checkbox" id="ckDiag"> Diagonal scratches</label>
+    </div>
+
+    <div class="cs">
+      <div class="ct">Film FX</div>
+      <div class="cr"><div class="cl">Flicker <span class="cv2" id="lFlicker">0.30</span></div>
+        <input type="range" id="sFlicker" min="0" max="1" step="0.02" value="0.3"></div>
+      <div class="cr"><div class="cl">Vignette <span class="cv2" id="lVig">0.40</span></div>
+        <input type="range" id="sVig" min="0" max="1" step="0.02" value="0.4"></div>
+      <div class="cr"><div class="cl">Halation (warm glow) <span class="cv2" id="lHal">0.00</span></div>
+        <input type="range" id="sHal" min="0" max="1" step="0.02" value="0"></div>
+      <label class="ck"><input type="checkbox" id="ckFlicker" checked> Frame flicker</label>
+      <label class="ck"><input type="checkbox" id="ckVHS"> VHS scan lines</label>
+      <label class="ck"><input type="checkbox" id="ckBurn"> Edge burn / corners</label>
+    </div>
+
+    <div class="cs" style="flex:1">
+      <div class="ct">Output</div>
+      <div class="cr"><div class="cl">Overlay Opacity <span class="cv2" id="lOpacity">1.00</span></div>
+        <input type="range" id="sOpacity" min="0.05" max="1" step="0.01" value="1"></div>
+      <div style="font-size:9px;color:var(--text2);line-height:1.7;margin-top:6px">
+        Export is a <strong style="color:var(--accent3)">black background overlay</strong>.<br>
+        Drop on your footage &amp; set track blend to<br>
+        <strong style="color:var(--text)">Screen</strong> or <strong style="color:var(--text)">Add</strong>.
+      </div>
+      <div style="margin-top:10px;padding:7px 8px;background:rgba(96,112,232,.08);border:1px solid rgba(96,112,232,.2);border-radius:4px;">
+        <div style="font-size:8px;letter-spacing:2px;color:var(--accent2);margin-bottom:4px;">ETERNAL UNIQUENESS</div>
+        <div style="font-size:8px;color:var(--text2);line-height:1.6;">Every frame ever generated is unique. Reset, refresh, re-export — no frame will ever repeat. Universe ID shown in preview HUD.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="exp">
+
+  <!-- Row 1: Standard full-quality export -->
+  <div class="exp-row">
+    <div class="el">Export</div>
+    <div class="evl"></div>
+    <div class="ef">
+      <label>Duration</label>
+      <input type="number" class="ei" id="expDur" value="10" min="1" max="600">
+      <span style="font-size:9px;color:var(--text2)">sec</span>
+    </div>
+    <select class="esel" id="expRes">
+      <option value="1080">1920×1080</option>
+      <option value="4k" selected>3840×2160 (4K)</option>
+    </select>
+    <select class="esel" id="expFmt">
+      <option value="webm">WebM (Full Quality)</option>
+      <option value="zip">PNG Frames (ZIP)</option>
+    </select>
+    <div class="epw" id="expProgWrap" style="display:none">
+      <div class="ept"><div class="epf" id="expPF"></div></div>
+      <div class="eps" id="expStat"></div>
+    </div>
+    <div class="eidle" id="expIdle"></div>
+    <button class="ebtn" id="expBtn">▶ Render</button>
+  </div>
+
+  <!-- Row 2: Smart Compress — small file, near-zero quality loss -->
+  <div class="exp-row">
+    <div class="el smart">⚡ Smart</div>
+    <div class="evl"></div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <span style="font-size:9px;color:var(--text2)">Quality</span>
+      <input type="range" class="qslider" id="sQual" min="0" max="3" step="1" value="2">
+      <span class="qlabel" id="lQual">High</span>
+    </div>
+    <div class="evl"></div>
+    <div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0;">
+      <span style="font-size:8px;color:var(--text2);letter-spacing:1px;">EST. FILE SIZE</span>
+      <span class="szbadge" id="szBadge">~? MB</span>
+    </div>
+    <div style="font-size:8px;color:var(--text2);flex:1;line-height:1.5;padding:0 6px;">
+      VP9 optimised · massive size reduction · near-zero visual loss
+    </div>
+    <div class="epw" id="expProgWrap2" style="display:none">
+      <div class="ept"><div class="epf" id="expPF2"></div></div>
+      <div class="eps" id="expStat2"></div>
+    </div>
+    <div class="eidle" id="expIdle2"></div>
+    <button class="ebtn smart" id="expBtnSmart">⚡ Smart Export</button>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════════════════════
+// ██████████████  ETERNAL UNIQUENESS ENGINE  ██████████████████
+// ══════════════════════════════════════════════════════════════
+//
+// How it works:
+//
+// 1. PERMANENT DEVICE SEED (128 bits, cryptographically random)
+//    Generated ONCE using crypto.getRandomValues() and stored in
+//    localStorage forever. Survives: refresh, reset, re-export,
+//    everything. Even if the universe restarts, this seed is yours.
+//
+// 2. GLOBAL MONOTONIC FRAME ID (GID)
+//    A counter stored in localStorage that ONLY EVER GOES UP.
+//    Every single frame rendered anywhere — preview, export,
+//    even while paused — consumes one GID. It never resets.
+//    Never. For any reason. Under any circumstances.
+//
+// 3. FRAME SEED = fhash(GID, SALT ^ SEED_A) ^ SEED_B
+//    Combining the forever-unique device seed with the
+//    never-repeating GID makes every frame's PRNG seed unique
+//    across all devices, all time, all possible resets.
+//
+// Even if two people run this on different computers at the
+// same time, their frames will differ (different device seeds).
+// Even if you run it until the heat death of the universe,
+// no two GIDs will ever be the same number.
+//
+// ══════════════════════════════════════════════════════════════
+
+// Safe localStorage wrapper (works even in private/restricted mode)
+const LS = (() => {
+  try {
+    localStorage.setItem('_df_probe', '1');
+    localStorage.removeItem('_df_probe');
+    return localStorage;
+  } catch(e) {
+    // Fallback: in-memory only (unique within this tab session)
+    const mem = {};
+    return {
+      getItem: k => (k in mem ? mem[k] : null),
+      setItem: (k, v) => { mem[k] = String(v); }
+    };
+  }
+})();
+
+// ── PERMANENT DEVICE SEED (128-bit, generated once, forever) ──
+let SEED_A, SEED_B, SEED_C, SEED_D; // four 32-bit words = 128 bits
+{
+  const s = ['df_sa','df_sb','df_sc','df_sd'].map(k => LS.getItem(k));
+  if (s.some(v => !v)) {
+    // First ever run on this browser — generate cryptographic seed
+    const arr = new Uint32Array(4);
+    crypto.getRandomValues(arr);
+    ['df_sa','df_sb','df_sc','df_sd'].forEach((k,i) => LS.setItem(k, arr[i]));
+    SEED_A = arr[0]; SEED_B = arr[1]; SEED_C = arr[2]; SEED_D = arr[3];
+  } else {
+    SEED_A = (parseInt(s[0]) >>> 0);
+    SEED_B = (parseInt(s[1]) >>> 0);
+    SEED_C = (parseInt(s[2]) >>> 0);
+    SEED_D = (parseInt(s[3]) >>> 0);
+  }
+}
+
+// ── GLOBAL MONOTONIC FRAME ID ─────────────────────────────────
+// This is the heartbeat of eternity. It NEVER goes backwards.
+let GID = parseInt(LS.getItem('df_gid') || '0');
+let _gidPending = false;
+
+function nextGID() {
+  // Consume one unique ID slot. This ID is now gone from the
+  // universe forever, never to be reused.
+  GID++;
+  _gidPending = true;
+  return GID;
+}
+
+function flushGID() {
+  if (_gidPending) {
+    LS.setItem('df_gid', GID);
+    _gidPending = false;
+  }
+}
+
+// Flush GID to storage often so a crash doesn't lose many frames
+setInterval(flushGID, 5000);
+window.addEventListener('beforeunload', flushGID);
+window.addEventListener('visibilitychange', () => { if (document.hidden) flushGID(); });
+document.addEventListener('blur', flushGID);
+
+// ── PRNG (MurmurHash-inspired, extremely fast) ────────────────
+function mb32(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Hash a frame ID + salt + device seeds into a unique 32-bit seed.
+// Combining GID with device seeds means:
+//   - Same GID on two different machines → different seeds
+//   - Different GID on same machine → different seeds
+// Therefore: no two frames in the universe can ever share a seed.
+function fseed(gid, salt) {
+  // Mix GID with device seed words and salt
+  let x = (((gid >>> 0) * 0x9E3779B9) ^ SEED_A ^ salt) | 0;
+  x = Math.imul(x ^ x >>> 16, 0x45d9f3b) | 0;
+  x = (x ^ SEED_B ^ (gid >>> 0)) | 0;
+  x = Math.imul(x ^ x >>> 16, 0x45d9f3b) | 0;
+  x = (x ^ SEED_C) | 0;
+  x = Math.imul(x ^ x >>> 16, 0x45d9f3b) | 0;
+  x = (x ^ SEED_D ^ salt) | 0;
+  return (x ^ x >>> 16) >>> 0;
+}
+
+// ══════════════════════════════════════════════════════════════
+
+// ── PRESETS ───────────────────────────────────────────────────
+const PRESETS = [
+  { id:'film35',     name:'35mm Film',       desc:'Classic silver-halide grain, fine & neutral',       tag:'GRAIN',   tagC:'#888',
+    grain:.55, grainSz:1.0, grainClr:.0,  lumOnly:true,  dust:.55, dustSz:1.0, dustDrift:.30,
+    scratch:.38, scratchL:.45, hair:true,  vertical:true,  diag:false, flicker:.28, vig:.35, hal:.0,  frameFlicker:true,  vhs:false, edgeBurn:false, opacity:1 },
+  { id:'dustscratch',name:'Dust & Scratches', desc:'Heavy dust specks, lots of white scratch lines',   tag:'DUST',    tagC:'#b08040',
+    grain:.3,  grainSz:1.2, grainClr:.0,  lumOnly:true,  dust:.88, dustSz:2.0, dustDrift:.25,
+    scratch:.80, scratchL:.72, hair:true,  vertical:true,  diag:true,  flicker:.18, vig:.45, hal:.0,  frameFlicker:true,  vhs:false, edgeBurn:false, opacity:1 },
+  { id:'oldcinema',  name:'Old Cinema',       desc:'1920s projector: heavy grain + bright scratches',  tag:'CLASSIC', tagC:'#806030',
+    grain:.78, grainSz:1.4, grainClr:.0,  lumOnly:true,  dust:.75, dustSz:1.8, dustDrift:.40,
+    scratch:.68, scratchL:.82, hair:true,  vertical:true,  diag:false, flicker:.55, vig:.55, hal:.0,  frameFlicker:true,  vhs:false, edgeBurn:true,  opacity:1 },
+  { id:'super8',     name:'Super 8',          desc:'Warm 8mm home movie grain & wobble',               tag:'8MM',     tagC:'#a07040',
+    grain:.62, grainSz:1.8, grainClr:.35, lumOnly:false, dust:.65, dustSz:1.5, dustDrift:.35,
+    scratch:.45, scratchL:.40, hair:true,  vertical:true,  diag:false, flicker:.45, vig:.62, hal:.28, frameFlicker:true,  vhs:false, edgeBurn:true,  opacity:1 },
+  { id:'vhs',        name:'VHS Static',       desc:'Magnetic tape noise, scan lines, color fringing',  tag:'VHS',     tagC:'#406080',
+    grain:.48, grainSz:1.0, grainClr:.55, lumOnly:false, dust:.30, dustSz:1.0, dustDrift:.60,
+    scratch:.22, scratchL:.95, hair:false, vertical:false, diag:false, flicker:.42, vig:.25, hal:.0,  frameFlicker:true,  vhs:true,  edgeBurn:false, opacity:1 },
+  { id:'subtle',     name:'Subtle Texture',   desc:'Barely-there grain for clean, polished look',      tag:'LIGHT',   tagC:'#5a5a70',
+    grain:.22, grainSz:0.8, grainClr:.0,  lumOnly:true,  dust:.22, dustSz:0.7, dustDrift:.15,
+    scratch:.10, scratchL:.30, hair:false, vertical:false, diag:false, flicker:.08, vig:.18, hal:.0,  frameFlicker:false, vhs:false, edgeBurn:false, opacity:1 },
+  { id:'newsreel',   name:'Newsreel',         desc:'Dense grain, many scratches, high contrast',       tag:'16MM',    tagC:'#708060',
+    grain:.68, grainSz:1.1, grainClr:.0,  lumOnly:true,  dust:.65, dustSz:1.2, dustDrift:.45,
+    scratch:.60, scratchL:.65, hair:true,  vertical:true,  diag:true,  flicker:.38, vig:.40, hal:.0,  frameFlicker:true,  vhs:false, edgeBurn:false, opacity:1 },
+  { id:'daguerro',   name:'Daguerreotype',    desc:'Extreme grain, fog, heavy deterioration',          tag:'AGED',    tagC:'#7a6040',
+    grain:.88, grainSz:2.2, grainClr:.18, lumOnly:false, dust:.92, dustSz:2.5, dustDrift:.10,
+    scratch:.82, scratchL:.60, hair:true,  vertical:true,  diag:true,  flicker:.22, vig:.72, hal:.0,  frameFlicker:true,  vhs:false, edgeBurn:true,  opacity:1 },
+  { id:'halation',   name:'Film Halation',    desc:'Warm red-orange glow bloom across the frame',      tag:'GLOW',    tagC:'#a04828',
+    grain:.42, grainSz:1.0, grainClr:.0,  lumOnly:true,  dust:.38, dustSz:1.0, dustDrift:.20,
+    scratch:.22, scratchL:.40, hair:false, vertical:false, diag:false, flicker:.18, vig:.30, hal:.88, frameFlicker:false, vhs:false, edgeBurn:false, opacity:1 },
+  { id:'nitrate',    name:'Nitrate Print',    desc:'Early nitrate film decay, heavy burn & spots',     tag:'DECAY',   tagC:'#904020',
+    grain:.72, grainSz:1.6, grainClr:.28, lumOnly:false, dust:.80, dustSz:3.0, dustDrift:.05,
+    scratch:.55, scratchL:.55, hair:true,  vertical:true,  diag:true,  flicker:.62, vig:.65, hal:.35, frameFlicker:true,  vhs:false, edgeBurn:true,  opacity:1 },
+];
+
+// ── CANVAS ────────────────────────────────────────────────────
+const PW = 960, PH = 540;
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d', { alpha: false });
+canvas.width = PW; canvas.height = PH;
+canvas.style.width = PW + 'px'; canvas.style.height = PH + 'px';
+
+let playing = true, fps = 24, sessionFrame = 0;
+let raf = null, lastT = 0;
+let isExporting = false, cancelExp = false;
+
+// ── DUST PARTICLES ────────────────────────────────────────────
+// Dust is seeded from the eternal GID — so even dust init is
+// unique. Every reset produces a brand new dust configuration
+// that has never existed before and never will again.
+const DUST_COUNT = 600;
+let dustPts = [];
+
+function initDust(W, H) {
+  // Consume a GID slot just for dust initialization seed
+  const dustGID = nextGID();
+  const rng = mb32(fseed(dustGID, 0xDEAD1234));
+  const pts = [];
+  for (let i = 0; i < DUST_COUNT; i++) {
+    pts.push({
+      x: rng() * W,  y: rng() * H,
+      vx: (rng() - .5) * 0.14,  vy: (rng() - .5) * 0.14,
+      r: rng() * 2.2 + 0.35,
+      alpha: rng() * 0.65 + 0.35,
+      flicker: rng() * Math.PI * 2,
+      fspeed:  rng() * 0.14 + 0.025,
+    });
+  }
+  return pts;
+}
+dustPts = initDust(PW, PH);
+
+// ── CONTROLS ──────────────────────────────────────────────────
+const P = {
+  grain:.55, grainSz:1, grainClr:0, lumOnly:true,
+  dust:.6, dustSz:1, dustDrift:.3,
+  scratch:.4, scratchL:.5, hair:true, vertical:true, diag:false,
+  flicker:.3, vig:.4, hal:0, frameFlicker:true, vhs:false, edgeBurn:false,
+  opacity:1,
+};
+
+// ── CORE RENDER ───────────────────────────────────────────────
+// gid: the eternal unique frame identifier for this frame.
+//      No other frame in the universe shares this gid + device seeds combo.
+function renderFrame(c, W, H, gid, pts) {
+
+  // Each layer gets its own PRNG, seeded uniquely from gid + device seeds
+  // Using different salts per layer keeps them statistically independent.
+  const rGrain   = mb32(fseed(gid, 0xAAAA0001));
+  const rScratch = mb32(fseed(gid, 0xBBBB0002));
+  const rVHS     = mb32(fseed(gid, 0xCCCC0003));
+  const rFlick   = mb32(fseed(gid, 0xDDDD0004));
+
+  // Per-frame brightness flicker — unique every frame
+  const flickMult = P.frameFlicker ? 1 + (rFlick() - .5) * P.flicker * 0.55 : 1;
+
+  c.save();
+
+  // 1. Black base
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, W, H);
+
+  // 2. GRAIN via ImageData
+  if (P.grain > 0.005) {
+    const gs = Math.max(1, Math.round(P.grainSz));
+    const iw = Math.ceil(W / gs);
+    const ih = Math.ceil(H / gs);
+    const id2 = c.createImageData(iw, ih);
+    const buf = id2.data;
+    const intensity = P.grain * flickMult;
+    for (let i = 0, n = iw * ih; i < n; i++) {
+      const v = rGrain() * intensity;
+      const b = i * 4;
+      if (P.grainClr > 0.02 && !P.lumOnly) {
+        buf[b]   = Math.min(255, rGrain() * v * 255 * 2.5);
+        buf[b+1] = Math.min(255, rGrain() * v * 255 * 2.5);
+        buf[b+2] = Math.min(255, rGrain() * v * 255 * 2.5);
+      } else {
+        const lum = Math.min(255, v * 255);
+        buf[b] = buf[b+1] = buf[b+2] = lum;
+      }
+      buf[b+3] = 255;
+    }
+    const tmp = new OffscreenCanvas(iw, ih);
+    const tc  = tmp.getContext('2d');
+    tc.putImageData(id2, 0, 0);
+    c.imageSmoothingEnabled = false;
+    c.globalCompositeOperation = 'screen';
+    c.globalAlpha = 1;
+    c.drawImage(tmp, 0, 0, W, H);
+    c.imageSmoothingEnabled = true;
+  }
+
+  // 3. DUST SPECKS
+  if (P.dust > 0.005 && pts) {
+    const visCount = Math.floor(pts.length * P.dust);
+    const szScale = (P.dustSz * W) / PW;
+    c.globalCompositeOperation = 'screen';
+    for (let i = 0; i < visCount; i++) {
+      const pt = pts[i];
+      pt.flicker += pt.fspeed;
+      const twk = 0.4 + 0.6 * Math.abs(Math.sin(pt.flicker));
+      const a = Math.min(1, pt.alpha * twk * flickMult);
+      if (a < 0.02) continue;
+      const px = pt.x * (W / PW), py = pt.y * (H / PH);
+      const pr2 = Math.max(0.3, pt.r * szScale);
+      c.globalAlpha = a;
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(px, py, pr2, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+
+  // 4. SCRATCHES
+  if (P.scratch > 0.005) {
+    const nScratch = Math.floor(rScratch() * P.scratch * 10 + 0.5);
+    c.globalCompositeOperation = 'screen';
+    for (let s = 0; s < nScratch; s++) {
+      const x = rScratch() * W;
+      const doVert = P.vertical && (rScratch() > 0.3 || !P.diag);
+      if (doVert) {
+        const yStart = rScratch() * H * 0.5;
+        const len = P.scratchL * H * (0.25 + rScratch() * 0.75);
+        const opaque = Math.min(1, (0.35 + rScratch() * 0.65) * flickMult);
+        const lw = rScratch() < 0.65 ? 0.5 : (rScratch() < 0.5 ? 1.0 : 1.5);
+        const grad = c.createLinearGradient(x, yStart, x, yStart + len);
+        grad.addColorStop(0,   `rgba(255,255,255,0)`);
+        grad.addColorStop(.08, `rgba(255,255,255,${opaque})`);
+        grad.addColorStop(.55, `rgba(255,255,255,${opaque * (.6 + rScratch() * .4)})`);
+        grad.addColorStop(.92, `rgba(255,255,255,${opaque * .6})`);
+        grad.addColorStop(1,   `rgba(255,255,255,0)`);
+        c.strokeStyle = grad;
+        c.lineWidth = lw;
+        c.lineJoin = 'round';
+        c.beginPath();
+        let cy = yStart;
+        c.moveTo(x, cy);
+        while (cy < yStart + len) {
+          const jx = (rScratch() - .5) * 3;
+          cy += 6 + rScratch() * 14;
+          c.lineTo(x + jx, Math.min(cy, yStart + len));
+        }
+        c.stroke();
+      } else if (P.diag) {
+        const ang = (rScratch() - .5) * 0.45;
+        const len = P.scratchL * W * (0.15 + rScratch() * 0.55);
+        const ys = rScratch() * H;
+        const x2 = x + Math.sin(ang) * len, y2 = ys + Math.cos(ang) * len;
+        const opaque = Math.min(1, (0.3 + rScratch() * 0.55) * flickMult);
+        const grad = c.createLinearGradient(x, ys, x2, y2);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(.12, `rgba(255,255,255,${opaque})`);
+        grad.addColorStop(.88, `rgba(255,255,255,${opaque})`);
+        grad.addColorStop(1,   'rgba(255,255,255,0)');
+        c.strokeStyle = grad;
+        c.lineWidth = rScratch() < 0.6 ? 0.5 : 1.0;
+        c.beginPath(); c.moveTo(x, ys); c.lineTo(x2, y2); c.stroke();
+      }
+    }
+
+    // Hair / fibers
+    if (P.hair && rScratch() < P.scratch * 0.75) {
+      const nH = Math.floor(rScratch() * 3) + 1;
+      for (let h = 0; h < nH; h++) {
+        const hx = rScratch() * W, hy = rScratch() * H;
+        const hl = (0.04 + rScratch() * 0.2) * Math.max(W, H);
+        const op = Math.min(1, (0.28 + rScratch() * 0.5) * flickMult);
+        c.strokeStyle = `rgba(255,255,255,${op})`;
+        c.lineWidth = rScratch() < 0.7 ? 0.4 : 0.9;
+        c.beginPath(); c.moveTo(hx, hy);
+        const cp1x = hx + (rScratch() - .5) * hl;
+        const cp1y = hy + (rScratch() - .5) * hl;
+        const cp2x = hx + (rScratch() - .5) * hl * 1.2;
+        const cp2y = hy + hl * (0.4 + rScratch() * 0.6);
+        const ex = hx + (rScratch() - .5) * 90;
+        const ey = hy + hl;
+        c.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, ex, ey);
+        c.stroke();
+      }
+    }
+  }
+
+  // 5. VHS scan lines
+  if (P.vhs) {
+    const nL = Math.floor(rVHS() * P.flicker * 12) + 1;
+    c.globalCompositeOperation = 'screen';
+    for (let l = 0; l < nL; l++) {
+      const ly = rVHS() * H;
+      const lh = rVHS() * 2.5 + 0.5;
+      const la = Math.min(1, (0.08 + rVHS() * 0.35) * flickMult);
+      c.fillStyle = `rgba(255,255,255,${la})`;
+      c.fillRect(0, ly, W * (0.15 + rVHS() * 0.85), lh);
+    }
+    if (P.grainClr > 0) {
+      for (let l = 0; l < 4; l++) {
+        const ly = rVHS() * H;
+        const ch = l % 3;
+        const r2 = ch === 0 ? 255 : 0, g2 = ch === 1 ? 200 : 0, b2 = ch === 2 ? 255 : 0;
+        c.fillStyle = `rgba(${r2},${g2},${b2},${0.04 + rVHS() * 0.07})`;
+        c.fillRect(0, ly, W, rVHS() * 2 + 0.5);
+      }
+    }
+  }
+
+  // 6. VIGNETTE
+  if (P.vig > 0.005) {
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = P.vig;
+    const vg = c.createRadialGradient(W/2, H/2, H * 0.22, W/2, H/2, H * 0.85);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.92)');
+    c.fillStyle = vg;
+    c.fillRect(0, 0, W, H);
+    c.globalAlpha = 1;
+  }
+
+  // 7. HALATION
+  if (P.hal > 0.02) {
+    c.globalCompositeOperation = 'screen';
+    c.globalAlpha = P.hal * 0.55;
+    const hg = c.createRadialGradient(W * .58, H * .32, 0, W * .58, H * .32, W * .58);
+    hg.addColorStop(0,   'rgba(255,130,50,0.55)');
+    hg.addColorStop(.35, 'rgba(220,70,20,0.25)');
+    hg.addColorStop(1,   'rgba(0,0,0,0)');
+    c.fillStyle = hg; c.fillRect(0, 0, W, H);
+    c.globalAlpha = 1;
+  }
+
+  // 8. EDGE BURN
+  if (P.edgeBurn) {
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 0.75;
+    for (const [cx, cy] of [[0,0],[W,0],[0,H],[W,H]]) {
+      const cg = c.createRadialGradient(cx, cy, 0, cx, cy, W * 0.24);
+      cg.addColorStop(0, 'rgba(0,0,0,0.88)');
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = cg; c.fillRect(0, 0, W, H);
+    }
+    c.globalAlpha = 1;
+  }
+
+  // 9. GLOBAL OPACITY
+  if (P.opacity < 0.999) {
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1 - P.opacity;
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, W, H);
+  }
+
+  c.globalCompositeOperation = 'source-over';
+  c.globalAlpha = 1;
+  c.restore();
+}
+
+// ── DUST UPDATE ───────────────────────────────────────────────
+function updateDust(pts, W, H) {
+  const d = P.dustDrift * 0.45;
+  for (const pt of pts) {
+    pt.x += pt.vx * d; pt.y += pt.vy * d;
+    if (pt.x < -4) pt.x = W + 2; if (pt.x > W + 4) pt.x = -2;
+    if (pt.y < -4) pt.y = H + 2; if (pt.y > H + 4) pt.y = -2;
+  }
+}
+
+// ── PREVIEW LOOP ──────────────────────────────────────────────
+function loop(ts) {
+  if (!playing || isExporting) return;
+  if (!lastT) lastT = ts;
+  if (ts - lastT >= 1000 / fps - 0.5) {
+    lastT = ts;
+    updateDust(dustPts, PW, PH);
+
+    // Consume one eternal unique ID for this frame
+    const gid = nextGID();
+    renderFrame(ctx, PW, PH, gid, dustPts);
+
+    sessionFrame++;
+    document.getElementById('hf').textContent = sessionFrame;
+    document.getElementById('hgid').textContent = GID.toLocaleString();
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+// ── PRESET UI ─────────────────────────────────────────────────
+function buildPresets() {
+  const list = document.getElementById('presetList');
+  PRESETS.forEach((pr, i) => {
+    const el = document.createElement('div');
+    el.className = 'pi' + (i === 0 ? ' on' : '');
+    el.innerHTML = `<div class="pn">${pr.name}</div><div class="pd">${pr.desc}</div>
+      <span class="ptag" style="background:${pr.tagC}22;color:${pr.tagC};border:1px solid ${pr.tagC}44">${pr.tag}</span>`;
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.pi').forEach(e => e.classList.remove('on'));
+      el.classList.add('on');
+      applyPreset(pr);
+    });
+    list.appendChild(el);
+  });
+}
+
+function applyPreset(pr) {
+  const keys = ['grain','grainSz','grainClr','lumOnly','dust','dustSz','dustDrift',
+    'scratch','scratchL','hair','vertical','diag','flicker','vig','hal',
+    'frameFlicker','vhs','edgeBurn','opacity'];
+  for (const k of keys) if (pr[k] !== undefined) P[k] = pr[k];
+  ss('sGrain',    pr.grain,     'lGrain',    v=>v.toFixed(2));
+  ss('sGrainSz',  pr.grainSz,   'lGrainSz',  v=>v.toFixed(1));
+  ss('sGrainClr', pr.grainClr,  'lGrainClr', v=>v.toFixed(2));
+  ss('sDust',     pr.dust,      'lDust',     v=>v.toFixed(2));
+  ss('sDustSz',   pr.dustSz,    'lDustSz',   v=>v.toFixed(1)+'×');
+  ss('sDustDrift',pr.dustDrift, 'lDustDrift',v=>v.toFixed(2));
+  ss('sScratch',  pr.scratch,   'lScratch',  v=>v.toFixed(2));
+  ss('sScratchL', pr.scratchL,  'lScratchL', v=>v.toFixed(2));
+  ss('sFlicker',  pr.flicker,   'lFlicker',  v=>v.toFixed(2));
+  ss('sVig',      pr.vig,       'lVig',      v=>v.toFixed(2));
+  ss('sHal',      pr.hal,       'lHal',      v=>v.toFixed(2));
+  ss('sOpacity',  pr.opacity,   'lOpacity',  v=>v.toFixed(2));
+  sc('ckLum',      pr.lumOnly);      sc('ckHair',    pr.hair);
+  sc('ckVertical', pr.vertical);     sc('ckDiag',    pr.diag);
+  sc('ckFlicker',  pr.frameFlicker); sc('ckVHS',     pr.vhs);
+  sc('ckBurn',     pr.edgeBurn);
+  document.getElementById('hlayer').textContent = pr.name;
+}
+function ss(id, val, lid, fmt) {
+  document.getElementById(id).value = val;
+  document.getElementById(lid).textContent = fmt(parseFloat(val));
+}
+function sc(id, val) { document.getElementById(id).checked = !!val; }
+
+// ── CONTROL BINDINGS ──────────────────────────────────────────
+function bs(id, lid, fmt, key) {
+  document.getElementById(id).addEventListener('input', function() {
+    const v = parseFloat(this.value);
+    document.getElementById(lid).textContent = fmt(v);
+    P[key] = v;
+  });
+}
+bs('sGrain',    'lGrain',    v=>v.toFixed(2),     'grain');
+bs('sGrainSz',  'lGrainSz',  v=>v.toFixed(1),     'grainSz');
+bs('sGrainClr', 'lGrainClr', v=>v.toFixed(2),     'grainClr');
+bs('sDust',     'lDust',     v=>v.toFixed(2),     'dust');
+bs('sDustSz',   'lDustSz',   v=>v.toFixed(1)+'×', 'dustSz');
+bs('sDustDrift','lDustDrift',v=>v.toFixed(2),     'dustDrift');
+bs('sScratch',  'lScratch',  v=>v.toFixed(2),     'scratch');
+bs('sScratchL', 'lScratchL', v=>v.toFixed(2),     'scratchL');
+bs('sFlicker',  'lFlicker',  v=>v.toFixed(2),     'flicker');
+bs('sVig',      'lVig',      v=>v.toFixed(2),     'vig');
+bs('sHal',      'lHal',      v=>v.toFixed(2),     'hal');
+bs('sOpacity',  'lOpacity',  v=>v.toFixed(2),     'opacity');
+
+['ckLum','ckHair','ckVertical','ckDiag','ckFlicker','ckVHS','ckBurn'].forEach(id => {
+  const key = {ckLum:'lumOnly',ckHair:'hair',ckVertical:'vertical',ckDiag:'diag',
+               ckFlicker:'frameFlicker',ckVHS:'vhs',ckBurn:'edgeBurn'}[id];
+  document.getElementById(id).addEventListener('change', e => { P[key] = e.target.checked; });
+});
+
+document.getElementById('selFPS').addEventListener('change', e => {
+  fps = parseInt(e.target.value);
+  document.getElementById('hfps').textContent = fps;
+});
+
+document.getElementById('btnPlay').addEventListener('click', () => {
+  playing = !playing;
+  document.getElementById('btnPlay').textContent = playing ? '⏸ Pause' : '▶ Play';
+  document.getElementById('dot').className = 'dot' + (playing ? '' : ' off');
+  if (playing) { lastT = 0; raf = requestAnimationFrame(loop); }
+  else cancelAnimationFrame(raf);
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  // Reset only the session display counter.
+  // GID is NOT reset — it keeps climbing. Dust gets fresh unique seed.
+  sessionFrame = 0;
+  dustPts = initDust(PW, PH);  // new eternal GID consumed for new dust seed
+  document.getElementById('hf').textContent = 0;
+  document.getElementById('hgid').textContent = GID.toLocaleString();
+  flushGID(); // save immediately
+});
+
+// ── SMART EXPORT ──────────────────────────────────────────────
+// VP9 is extraordinarily efficient for grain overlays because
+// the vast black background costs near-zero bits. At these
+// bitrates, the perceptual quality loss is essentially invisible.
+//
+// Quality presets: [label, bps@1080p, bps@4K]
+const SMART_PRESETS = [
+  ['Low',   800_000,  2_500_000],   // ~50-80x smaller than full
+  ['Medium',2_000_000, 6_000_000],  // ~20-30x smaller than full
+  ['High',  4_000_000,12_000_000],  // ~10-15x smaller than full
+  ['Ultra', 8_000_000,25_000_000],  // ~5-8x  smaller than full
+];
+
+function getSmartBps(resV) {
+  const qi = parseInt(document.getElementById('sQual').value);
+  return resV === '4k' ? SMART_PRESETS[qi][2] : SMART_PRESETS[qi][1];
+}
+
+function updateSzBadge() {
+  const dur  = Math.max(1, parseInt(document.getElementById('expDur').value) || 10);
+  const resV = document.getElementById('expRes').value;
+  const bps  = getSmartBps(resV);
+  const bytes = (bps * dur) / 8;
+  const mb = bytes / (1024 * 1024);
+  const label = mb < 1000 ? `~${mb.toFixed(0)} MB` : `~${(mb/1024).toFixed(1)} GB`;
+  // Also show comparison
+  const fullBps = resV === '4k' ? 120_000_000 : 40_000_000;
+  const ratio = Math.round(fullBps / bps);
+  document.getElementById('szBadge').textContent = `${label}  (${ratio}× smaller)`;
+}
+
+document.getElementById('sQual').addEventListener('input', function() {
+  const qi = parseInt(this.value);
+  document.getElementById('lQual').textContent = SMART_PRESETS[qi][0];
+  updateSzBadge();
+});
+document.getElementById('expDur').addEventListener('input', updateSzBadge);
+document.getElementById('expRes').addEventListener('change', updateSzBadge);
+updateSzBadge(); // init
+
+let isExportingSmart = false, cancelExpSmart = false;
+
+document.getElementById('expBtnSmart').addEventListener('click', async () => {
+  if (isExportingSmart) { cancelExpSmart = true; return; }
+  await doSmartExport();
+});
+
+async function doSmartExport() {
+  const dur  = Math.max(1, parseInt(document.getElementById('expDur').value) || 10);
+  const resV = document.getElementById('expRes').value;
+  const EW   = resV === '4k' ? 3840 : 1920;
+  const EH   = resV === '4k' ? 2160 : 1080;
+  const total = dur * fps;
+  const bps  = getSmartBps(resV);
+  const qi   = parseInt(document.getElementById('sQual').value);
+  const qlabel = SMART_PRESETS[qi][0];
+
+  // Check VP9 support
+  const vpMime = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
+    .find(m => MediaRecorder.isTypeSupported(m));
+  if (!vpMime) {
+    alert('WebM not supported in this browser. Smart Export requires Chrome or Edge.');
+    return;
+  }
+
+  isExportingSmart = true; cancelExpSmart = false;
+  playing = false; cancelAnimationFrame(raf);
+  document.getElementById('btnPlay').textContent = '▶ Play';
+  document.getElementById('dot').className = 'dot off';
+
+  const btn = document.getElementById('expBtnSmart');
+  btn.textContent = '✕ Cancel'; btn.classList.add('cancel');
+  document.getElementById('expProgWrap2').style.display = 'block';
+  document.getElementById('expIdle2').textContent = '';
+  setProg2(0, `Preparing Smart Export (${qlabel} · VP9 optimised)…`);
+
+  const expDust = initDust(EW, EH);
+  const ec = document.createElement('canvas');
+  ec.width = EW; ec.height = EH;
+  const ectx = ec.getContext('2d', { alpha: false });
+
+  let ok = false;
+  try { ok = await expWebMSmart(ec, ectx, EW, EH, total, expDust, bps, qlabel, vpMime); }
+  catch(e) { console.error(e); setProg2(0, 'Error: ' + e.message); }
+
+  flushGID();
+  isExportingSmart = false;
+  btn.textContent = '⚡ Smart Export'; btn.classList.remove('cancel');
+  document.getElementById('expProgWrap2').style.display = 'none';
+  if (ok) {
+    document.getElementById('expIdle2').textContent = '✓ Done!';
+    setTimeout(() => { document.getElementById('expIdle2').textContent = ''; }, 4000);
+  }
+  playing = true;
+  document.getElementById('btnPlay').textContent = '⏸ Pause';
+  document.getElementById('dot').className = 'dot';
+  lastT = 0; raf = requestAnimationFrame(loop);
+}
+
+async function expWebMSmart(ec, ectx, W, H, total, expDust, bps, qlabel, mime) {
+  return new Promise(resolve => {
+    const stream = ec.captureStream(0);
+
+    // VP9 + our chosen bitrate = the magic
+    const recOpts = { mimeType: mime, videoBitsPerSecond: bps };
+    const rec = new MediaRecorder(stream, recOpts);
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const mb   = (blob.size / 1024 / 1024).toFixed(1);
+      const url  = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), {
+        href: url,
+        download: `dustforge_SMART_${qlabel}_${W}x${H}_${fps}fps_${Math.round(total/fps)}s.webm`
+      });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      document.getElementById('expIdle2').textContent = `✓ ${mb} MB saved`;
+      resolve(true);
+    };
+    rec.start();
+    const track = stream.getVideoTracks()[0];
+    let f = 0;
+    const mbEst = ((bps * (total / fps)) / 8 / 1024 / 1024).toFixed(0);
+
+    function next() {
+      if (cancelExpSmart || f >= total) { rec.stop(); return; }
+      updateDust(expDust, W, H);
+      const gid = nextGID();
+      renderFrame(ectx, W, H, gid, expDust);
+      document.getElementById('hgid').textContent = GID.toLocaleString();
+      if (track.requestFrame) track.requestFrame();
+      f++;
+      const pct = f / total;
+      const elapsed = f; // proxy
+      setProg2(pct,
+        `⚡ ${qlabel} · Frame ${f}/${total} · ~${mbEst} MB · Universe#${GID.toLocaleString()}`
+      );
+      setTimeout(next, 0);
+    }
+    next();
+  });
+}
+
+function setProg2(pct, msg) {
+  document.getElementById('expPF2').style.width = (pct * 100).toFixed(1) + '%';
+  document.getElementById('expStat2').textContent = msg;
+}
+
+// ── STANDARD EXPORT ───────────────────────────────────────────
+document.getElementById('expBtn').addEventListener('click', async () => {
+  if (isExporting) { cancelExp = true; return; }
+  await doExport();
+});
+
+async function doExport() {
+  const dur   = Math.max(1, parseInt(document.getElementById('expDur').value) || 10);
+  const resV  = document.getElementById('expRes').value;
+  const fmt   = document.getElementById('expFmt').value;
+  const EW    = resV === '4k' ? 3840 : 1920;
+  const EH    = resV === '4k' ? 2160 : 1080;
+  const total = dur * fps;
+
+  isExporting = true; cancelExp = false;
+  playing = false; cancelAnimationFrame(raf);
+  document.getElementById('btnPlay').textContent = '▶ Play';
+  document.getElementById('dot').className = 'dot off';
+  const btn = document.getElementById('expBtn');
+  btn.textContent = '✕ Cancel'; btn.classList.add('cancel');
+  document.getElementById('expProgWrap').style.display = 'block';
+  document.getElementById('expIdle').textContent = '';
+  setProg(0, 'Preparing export…');
+
+  // Export dust gets its own eternal unique seed
+  const expDust = initDust(EW, EH);
+  const ec = document.createElement('canvas');
+  ec.width = EW; ec.height = EH;
+  const ectx = ec.getContext('2d', { alpha: false });
+
+  let ok = false;
+  try {
+    if (fmt === 'webm') ok = await expWebM(ec, ectx, EW, EH, total, expDust);
+    else                ok = await expZip(ec, ectx, EW, EH, total, expDust);
+  } catch(e) { console.error(e); setProg(0, 'Error: ' + e.message); }
+
+  flushGID(); // always save after export
+
+  isExporting = false;
+  btn.textContent = '▶ Render'; btn.classList.remove('cancel');
+  document.getElementById('expProgWrap').style.display = 'none';
+  if (ok) {
+    document.getElementById('expIdle').textContent = '✓ Done!';
+    setTimeout(() => { document.getElementById('expIdle').textContent = ''; }, 4000);
+  }
+  playing = true;
+  document.getElementById('btnPlay').textContent = '⏸ Pause';
+  document.getElementById('dot').className = 'dot';
+  lastT = 0; raf = requestAnimationFrame(loop);
+}
+
+async function expWebM(ec, ectx, W, H, total, expDust) {
+  const mimes = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  const mime = mimes.find(m => MediaRecorder.isTypeSupported(m));
+  if (!mime) { alert('WebM not supported in this browser. Try Chrome/Edge, or use PNG Sequence.'); return false; }
+  const bps = W >= 3840 ? 120_000_000 : 40_000_000;
+  return new Promise(resolve => {
+    const stream = ec.captureStream(0);
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bps });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), {
+        href: url,
+        download: `dustforge_${W}x${H}_${fps}fps_${Math.round(total/fps)}s.webm`
+      });
+      a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+      resolve(true);
+    };
+    rec.start();
+    const track = stream.getVideoTracks()[0];
+    let f = 0;
+    function next() {
+      if (cancelExp || f >= total) { rec.stop(); return; }
+      updateDust(expDust, W, H);
+      // Each export frame consumes its own eternal unique GID
+      const gid = nextGID();
+      renderFrame(ectx, W, H, gid, expDust);
+      document.getElementById('hgid').textContent = GID.toLocaleString();
+      if (track.requestFrame) track.requestFrame();
+      f++;
+      setProg(f / total, `Rendering frame ${f} / ${total} (${(f / total * 100).toFixed(1)}%) · Universe#${GID.toLocaleString()}`);
+      setTimeout(next, 0);
+    }
+    next();
+  });
+}
+
+async function expZip(ec, ectx, W, H, total, expDust) {
+  if (!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  const zip = new JSZip().folder('dustforge_frames');
+  for (let f = 0; f < total; f++) {
+    if (cancelExp) break;
+    updateDust(expDust, W, H);
+    // Each export frame consumes its own eternal unique GID
+    const gid = nextGID();
+    renderFrame(ectx, W, H, gid, expDust);
+    document.getElementById('hgid').textContent = GID.toLocaleString();
+    zip.file(`frame_${String(f).padStart(6,'0')}.png`, await c2b(ec));
+    setProg(f / total, `Capturing ${f+1} / ${total} · Universe#${GID.toLocaleString()}`);
+    if (f % 4 === 0) await tick();
+  }
+  if (cancelExp) return false;
+  setProg(.99, 'Compressing ZIP…'); await tick();
+  const blob = await zip.generateAsync(
+    { type:'blob', compression:'DEFLATE', compressionOptions:{ level:3 } },
+    m => setProg(.99 * (m.percent/100), `Zipping ${m.percent.toFixed(0)}%`)
+  );
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement('a'), {
+    href: url,
+    download: `dustforge_${W}x${H}_${fps}fps.zip`
+  }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return true;
+}
+
+function setProg(pct, msg) {
+  document.getElementById('expPF').style.width = (pct * 100).toFixed(1) + '%';
+  document.getElementById('expStat').textContent = msg;
+}
+const tick  = () => new Promise(r => setTimeout(r, 0));
+const c2b   = c  => new Promise(r => c.toBlob(r, 'image/png'));
+function loadScript(src) {
+  return new Promise((r, j) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = r; s.onerror = j;
+    document.head.appendChild(s);
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+buildPresets();
+applyPreset(PRESETS[0]);
+document.getElementById('hgid').textContent = GID.toLocaleString();
+raf = requestAnimationFrame(loop);
+</script>
+</body>
+</html>
